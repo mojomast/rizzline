@@ -33,10 +33,24 @@ mechanically.
 ## The hash
 
 ```
-sha256( json.dumps(contract_without_review, sort_keys=True, separators=(",", ":"), ensure_ascii=True) )
+sha256( canonical_bytes(contract_without_review) )
 ```
 
-`scripts/contract_hash.py FILE` computes it. The file name, the lease's `contract_sha256`, the
+The canonical bytes are **canonical JSON v1** (`docs/adr/0003-canonical-json-v1.md`): sorted keys, no
+whitespace, separators `,` and `:`, and non-ASCII text escaped as `\uXXXX`. That's the same as
+Python's `json.dumps(..., sort_keys=True, separators=(",", ":"), ensure_ascii=True)`, but over a
+restricted data model, so every implementation agrees:
+
+- **Allowed:** unique printable-ASCII keys, strings, integers within ±(2^53 − 1), `true`,
+  `false` and `null`.
+- **Refused:** floats (even `1.0`), NaN and the infinities, duplicate keys, non-ASCII keys, a
+  byte-order mark, and a top level that isn't an object.
+
+A contract must also pass the `rizzline/1` schema (`scripts/contract_schema.py`; `acdd/1` is
+accepted as an alias). Otherwise it has no identity at all.
+
+`scripts/contract_hash.py FILE` parses strictly, validates, and computes the hash, or exits 2
+with the reason. The file name, the lease's `contract_sha256`, the
 owner line and the freeze record must all show the same value. Recompute it yourself every time;
 never copy it from a message.
 
