@@ -5,5 +5,7 @@
   "contract_sha256": "383607aa58a1d3de354944fcd5dcd40b762410923c6ad3ea038c1363366d5567",
   "source_rev": "29bc04509279f56b8e1f2131ac12c106130de430",
   "expires_at": "2026-12-18T00:00:00Z",
-  "approved_by": "Kyle: approved: rz-07-merge-eligibility 383607aa58a1d3de354944fcd5dcd40b762410923c6ad3ea038c1363366d5567 (RED 29bc04509279f56b8e1f2131ac12c106130de430 on red/rz-07-merge-eligibility)."
+  "approved_by": "Kyle: approved: rz-07-merge-eligibility 383607aa58a1d3de354944fcd5dcd40b762410923c6ad3ea038c1363366d5567 (RED 29bc04509279f56b8e1f2131ac12c106130de430 on red/rz-07-merge-eligibility).",
+  "revoked": true,
+  "revoked_reason": "completed: slice merged as mojomast/rizzline#9"
 }
