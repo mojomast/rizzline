@@ -1,0 +1,171 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "statement": "In governed and strict an unleased implementation PR fails with lease.none; in advisory it warns.",
+      "tests": [
+        "tests/test_rz04_lease_policy.py::UnleasedTests::test_strict_and_governed_fail_an_unleased_implementation_pr",
+        "tests/test_rz04_lease_policy.py::UnleasedTests::test_advisory_warns_on_an_unleased_implementation_pr",
+        "tests/test_onboarding.py::LeaseCheckTests::test_unleased_branch_is_not_a_slice",
+        "tests/test_onboarding.py::LeaseCheckTests::test_a_lease_added_by_the_pr_itself_is_ignored"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "The profile comes from the base config, then defaults to advisory; check() keeps its signature.",
+      "tests": [
+        "tests/test_rz04_lease_policy.py::UnleasedTests::test_the_profile_defaults_to_the_base_config_then_advisory"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-003",
+      "statement": "A PR touching only governance paths reports NOTE governance.path naming the code-owner review; mixing in implementation files without a lease fails.",
+      "tests": [
+        "tests/test_rz04_lease_policy.py::UnleasedTests::test_a_governance_only_pr_takes_the_code_owner_path",
+        "tests/test_rz04_lease_policy.py::UnleasedTests::test_mixing_governance_and_implementation_without_a_lease_fails"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-004",
+      "statement": "A valid strict lease passes.",
+      "tests": [
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_a_valid_strict_lease_passes"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-005",
+      "statement": "lease.fork, lease.repo, lease.expired, lease.revoked and lease.expiry (missing in strict, or malformed) fail.",
+      "tests": [
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_a_fork_pr_cannot_use_a_lease",
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_a_lease_for_another_repository_fails",
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_expired_revoked_and_undated_leases_fail",
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_a_malformed_expiry_fails"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-006",
+      "statement": "lease.ambiguous fails for two leases on one branch; lease.conflict fails for overlapping assigned files between active leases and names the file; inactive leases don't conflict.",
+      "tests": [
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_two_leases_for_one_branch_fail",
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_overlapping_active_leases_fail",
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_a_revoked_or_expired_lease_does_not_conflict"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-007",
+      "statement": "lease.scope fails when a lease's scope differs from its contract's.",
+      "tests": [
+        "tests/test_rz04_lease_policy.py::LeaseValidityTests::test_a_lease_scope_that_diverges_from_its_contract_fails"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-008",
+      "statement": "Renaming an assigned file to an unassigned path fails scope.assigned; every FAIL line is followed by a fix hint; verify_authorization=True without an API client fails with an auth.* check.",
+      "tests": [
+        "tests/test_rz04_lease_policy.py::ScopeTests::test_renaming_an_assigned_file_out_of_scope_fails",
+        "tests/test_rz04_lease_policy.py::ScopeTests::test_every_failure_carries_a_fix_hint",
+        "tests/test_rz04_lease_policy.py::ScopeTests::test_requesting_authorization_without_a_verifier_fails_closed"
+      ],
+      "verification": "test"
+    }
+  ],
+  "authorization": {
+    "human_gates": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish"
+    ],
+    "not_authorized": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish",
+      "force-push",
+      "branch deletion",
+      "edit approved tests",
+      "change rulesets or branch protection",
+      "change credentials"
+    ]
+  },
+  "contract_version": "rizzline/1",
+  "id": "rz-04-strict-lease-policy",
+  "interfaces": [
+    {
+      "change": "add",
+      "kind": "function",
+      "name": "lease_check.evaluate",
+      "notes": "evaluate(repo, base, head, branch, *, profile=None, base_repo=None, head_repo=None, now=None, verify_authorization=None, api=None) -> (code, lines); lines are 'STATUS  name  detail' with STATUS in PASS/FAIL/WARN/NOTE, each FAIL followed by a line starting with an arrow."
+    },
+    {
+      "change": "modify",
+      "kind": "cli",
+      "name": "skills/rizzline/scripts/lease_check.py",
+      "notes": "--profile, --base-repo, --head-repo, --now; check() delegates to evaluate() (advisory by default); in advisory, the approved_by record check stays."
+    }
+  ],
+  "notes": "Protects INV-05, INV-06, INV-07, INV-09 (docs/invariants.md). RED: 17 tests, all fail; two existing tests in tests/test_onboarding.py are updated in the RED because the unleased message changes by design (audit A-3.2a): they now expect WARN lease.none in the default advisory profile. Authorization verification itself is RZ-05. Authored by the outside reviewer under the 2026-12-04 architecture directive; it needs the owner's own approval. Base is main eb17b0f3.",
+  "outcome": {
+    "observable_behavior": [
+      "an unleased implementation PR fails in governed and strict",
+      "fork, expired, revoked and conflicting leases fail with a fix hint",
+      "renaming an assigned file out of scope fails"
+    ],
+    "summary": "lease_check.evaluate() applies the profile from the base config (advisory, governed, strict). Unleased implementation PRs fail in governed and strict and warn in advisory; governance-only PRs take the code-owner path. Leases are refused for forks, other repositories, revocation, expiry (required in strict), ambiguity, scope divergence and conflicts with other active leases. Every failure carries a fix hint. Requesting authorization without a verifier fails closed."
+  },
+  "review": {
+    "approved_by": "PENDING: the owner's own line",
+    "status": "pending"
+  },
+  "risk": {
+    "blast_radius": "which PRs the scope gate accepts",
+    "reasons": [
+      "the scope gate is the main defence against out-of-lease changes"
+    ],
+    "tier": "high"
+  },
+  "scope": {
+    "assigned_files": [
+      "skills/rizzline/scripts/lease_check.py",
+      "skills/rizzline/references/onboarding.md"
+    ],
+    "prohibited": [
+      ".github/**",
+      ".rizzline/**",
+      "CODEOWNERS",
+      "LICENSE"
+    ],
+    "read_only": [],
+    "test_files": [
+      "tests/test_rz04_lease_policy.py",
+      "tests/test_onboarding.py"
+    ]
+  },
+  "source_rev": "95434578cbf91d75461b4f0a195db1452017de56",
+  "supersedes": [],
+  "targets": [
+    {
+      "base": "eb17b0f3f25cbed36d09e028f3aab683b5f7e7d3",
+      "red": "95434578cbf91d75461b4f0a195db1452017de56",
+      "red_branch": "red/rz-04-strict-lease-policy",
+      "repo": "mojomast/rizzline"
+    }
+  ],
+  "title": "Leases: profiles, mandatory leases, forks, expiry, revocation, conflicts and diagnostics",
+  "verification": {
+    "commands": [
+      "python3 -m unittest discover -s tests -v"
+    ],
+    "independent": true,
+    "integration": false
+  }
+}

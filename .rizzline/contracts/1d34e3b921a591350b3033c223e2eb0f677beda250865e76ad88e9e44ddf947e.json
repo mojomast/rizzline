@@ -1,0 +1,153 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "statement": "An owner APPROVED review at the final head authorizes the lease, including when it is on a later page of reviews.",
+      "tests": [
+        "tests/test_rz05_authorization.py::AuthorizedTests::test_owner_approval_at_the_final_head_passes",
+        "tests/test_rz05_authorization.py::AuthorizedTests::test_an_approval_on_a_later_page_is_found"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "auth.pr fails when the lease commit is not the merge of a merged PR (direct push, or unmerged).",
+      "tests": [
+        "tests/test_rz05_authorization.py::RefusedTests::test_a_lease_pushed_without_a_pr_fails",
+        "tests/test_rz05_authorization.py::RefusedTests::test_an_unmerged_associated_pr_does_not_count"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-003",
+      "statement": "auth.owner_review fails for an approval at another head, by a non-owner, by the PR author, dismissed, withdrawn by a later change request, or absent despite forged approval text.",
+      "tests": [
+        "tests/test_rz05_authorization.py::RefusedTests::test_an_approval_at_an_earlier_head_fails",
+        "tests/test_rz05_authorization.py::RefusedTests::test_an_approval_by_a_non_owner_fails",
+        "tests/test_rz05_authorization.py::RefusedTests::test_self_approval_by_the_pr_author_fails",
+        "tests/test_rz05_authorization.py::RefusedTests::test_a_dismissed_approval_fails",
+        "tests/test_rz05_authorization.py::RefusedTests::test_a_later_change_request_by_the_owner_withdraws_approval",
+        "tests/test_rz05_authorization.py::RefusedTests::test_forged_approval_text_without_a_review_fails"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-004",
+      "statement": "auth.unchanged fails when a file's blob at the approved head differs from the base.",
+      "tests": [
+        "tests/test_rz05_authorization.py::RefusedTests::test_files_changed_after_the_approved_head_fail"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-005",
+      "statement": "auth.api fails closed on any API error; auth.owners fails when the base config lists no owners.",
+      "tests": [
+        "tests/test_rz05_authorization.py::RefusedTests::test_an_api_error_fails_closed",
+        "tests/test_rz05_authorization.py::RefusedTests::test_without_owner_logins_at_the_base_nothing_is_authorized"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-006",
+      "statement": "The advisory profile reports WARN auth.unverified and makes no API call.",
+      "tests": [
+        "tests/test_rz05_authorization.py::AdvisoryTests::test_advisory_reports_unverified_authorization"
+      ],
+      "verification": "test"
+    }
+  ],
+  "authorization": {
+    "human_gates": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish"
+    ],
+    "not_authorized": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish",
+      "force-push",
+      "branch deletion",
+      "edit approved tests",
+      "change rulesets or branch protection",
+      "change credentials"
+    ]
+  },
+  "contract_version": "rizzline/1",
+  "id": "rz-05-authenticated-authorization",
+  "interfaces": [
+    {
+      "change": "modify",
+      "kind": "function",
+      "name": "lease_check.evaluate",
+      "notes": "verify_authorization (default: not advisory) with api(path) -> JSON; checks auth.owners, auth.pr, auth.owner_review, auth.unchanged, auth.api, auth.unavailable; paths: commits/{sha}/pulls, pulls/{n}, pulls/{n}/reviews (paginated), contents/{path}?ref={head}."
+    },
+    {
+      "change": "modify",
+      "kind": "file",
+      "name": "skills/rizzline/templates/workflows/rizzline-scope.yml",
+      "notes": "Not in this contract: the workflow change that grants pull-requests: read and passes --base-repo/--head-repo is RZ-08."
+    }
+  ],
+  "notes": "Protects INV-08, INV-09, INV-10 (docs/invariants.md). RED: 14 tests, all fail. Builds on RZ-04's evaluate() and assigns the same lease_check.py, so its lease is granted only after RZ-04's slice merges and its lease is retired (INV-07). Solo setups where the agent shares the owner's login cannot satisfy this, by design (B-01): they stay advisory. Authored by the outside reviewer under the 2026-12-04 architecture directive; it needs the owner's own approval. Base is main eb17b0f3.",
+  "outcome": {
+    "observable_behavior": [
+      "an agent can no longer authorize a lease by typing the owner's name",
+      "approvals at another head, by non-owners, self-approvals and dismissed approvals fail",
+      "unknown never passes"
+    ],
+    "summary": "In governed and strict, lease_check verifies that the lease and its contract each reached the base through a merged PR that an owner login (from the base config) approved at that PR's final head, that the owner did not author it, that no later change request or dismissal withdrew it, and that the files are unchanged since that head. API errors fail closed. Advisory reports authorization as unverified and calls no API. approved_by strings become records only (ADR-0002)."
+  },
+  "review": {
+    "approved_by": "PENDING: the owner's own line",
+    "status": "pending"
+  },
+  "risk": {
+    "blast_radius": "who can authorize work",
+    "reasons": [
+      "forged authority is the most direct way around every gate"
+    ],
+    "tier": "high"
+  },
+  "scope": {
+    "assigned_files": [
+      "skills/rizzline/scripts/lease_check.py",
+      "skills/rizzline/references/authority.md"
+    ],
+    "prohibited": [
+      ".github/**",
+      ".rizzline/**",
+      "CODEOWNERS",
+      "LICENSE"
+    ],
+    "read_only": [
+      "docs/adr/0002-authority-is-an-authenticated-github-object.md"
+    ],
+    "test_files": [
+      "tests/test_rz05_authorization.py"
+    ]
+  },
+  "source_rev": "1469464200e20f4ab5c5b14e48512bde3cd2bbfb",
+  "supersedes": [],
+  "targets": [
+    {
+      "base": "eb17b0f3f25cbed36d09e028f3aab683b5f7e7d3",
+      "red": "1469464200e20f4ab5c5b14e48512bde3cd2bbfb",
+      "red_branch": "red/rz-05-authenticated-authorization",
+      "repo": "mojomast/rizzline"
+    }
+  ],
+  "title": "Authorization: an owner's GitHub review at the lease PR's final head, verified through the API",
+  "verification": {
+    "commands": [
+      "python3 -m unittest discover -s tests -v"
+    ],
+    "independent": true,
+    "integration": false
+  }
+}
