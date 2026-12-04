@@ -64,6 +64,8 @@ demonstrates it.
 
 Each profile lists what it needs, and the doctor reports a missing capability as not enforced.
 
+- **RZ-15 `cross-contract-red-check`:** before a slice merges, run every approved, unmerged contract's RED at the base and at the slice head. Fail if any RED changes from failing to passing. This comes from deviation D-001 (#7) and protects INV-17. Lands with or after RZ-08, so that CI can run it from the base.
+
 ## Phase 3: Adversarial validation
 
 - **RZ-11 `executable-bypass-catalogue`:** every catalogue entry and every audit finding becomes

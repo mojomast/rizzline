@@ -66,3 +66,11 @@ save both outputs. A probe that main refuses and the head allows is a blocking r
     into public records and logs. Expect paths named, values never.
 17. **Content-addressed keys.** A dedupe key built from content must not include wall-clock
     fields, or every retry creates a new row.
+
+## Contract boundaries
+18. **Pre-implementing another contract in a shared file.** Leases are checked by file, so a slice
+    may change everything in an assigned file, including behaviour that belongs to a different
+    contract that hasn't been leased yet. That work then skips its own lease, ordering and review
+    focus. Probe: run each approved, unmerged contract's RED at the slice head and at the base.
+    A RED that fails at the base and passes at the head shows the slice pre-implements that
+    contract. Observed in rizzline #7 (deviation D-001). The mitigation is planned as RZ-15.
