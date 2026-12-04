@@ -34,10 +34,23 @@ Use two diffs, because they answer different questions:
 | `BASE..HEAD` | the lease's `assigned_files` plus the frozen test files (which arrive with the RED) |
 | `RED..HEAD`, excluding commits merged from the base | `assigned_files` only |
 
-On top of that:
-- every frozen test file is blob-identical between RED and HEAD
-  (`git rev-parse RED:path` = `git rev-parse HEAD:path`);
-- nothing in `prohibited` or `read_only` changed.
+On top of that, the **frozen set** must hold. The frozen set is every path at the RED that
+matches `scope.test_files` or `scope.test_support` (fnmatch, where `*` also matches `/`), with
+its blob. It's a deterministic function of the RED commit and the contract, so any verifier
+recomputes the same set. Wildcards are resolved at the RED, never at the head.
+
+- **Unchanged:** every path in the frozen set exists at HEAD with the same blob. An edit, a
+  deletion or a rename all fail.
+- **Nothing added:** no new file at HEAD matches a frozen pattern.
+- **Declared files exist:** every non-wildcard frozen path exists at the RED.
+- **Oracle files untouched:** test-oracle files (`conftest.py` at any depth, `pytest.ini`,
+  `tox.ini`, `setup.cfg`, `pyproject.toml`, plus `scope.oracle_files`) don't change unless the
+  contract assigns them. Even when assigned, required-test evidence (`compare_junit.py
+  --required`) must show the frozen tests still ran.
+- **Prohibited files untouched:** nothing in `prohibited` or `read_only` changed.
+
+Frozen-set integrity proves the oracle wasn't tampered with. It doesn't prove the
+implementation is adequate.
 
 `scripts/verify_head.py` runs sections 1–3 from a contract or lease file and exits non-zero on
 any violation.

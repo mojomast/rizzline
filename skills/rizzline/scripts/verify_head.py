@@ -18,9 +18,17 @@ Checks, each reported PASS or FAIL:
   red.source_rev    source_rev equals targets[0].red
   ancestry.red      the RED is an ancestor of the head
   ancestry.old      --old is an ancestor of the head (when given)
-  scope.assigned    every file changed from merge-base to head is assigned or a frozen test
+  scope.assigned    every file changed from merge-base to head is assigned or frozen (tests, support)
   scope.prohibited  no changed file matches scope.prohibited or scope.read_only
-  frozen.blobs      every frozen test file is blob-identical between RED and head
+  frozen.declared   every non-wildcard test_files / test_support path exists at the RED
+  frozen.blobs      every file in the frozen set exists at the head with the RED's blob
+  frozen.additions  no file at the head matches a frozen pattern unless it is in the frozen set
+  oracle.files      test-oracle files (conftest.py, pytest.ini, tox.ini, setup.cfg,
+                    pyproject.toml, plus scope.oracle_files) are unchanged unless assigned
+
+The frozen set is resolved from the RED tree: every path matching scope.test_files or
+scope.test_support (fnmatch, where * also matches /). It is a deterministic function of the RED
+commit and the contract, so any verifier recomputes the same set.
 
 Exit status: 0 all PASS, 1 any FAIL, 2 usage error or git failure.
 """
@@ -61,6 +69,32 @@ def blob(repo: str, commit: str, path: str) -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+ORACLE_DEFAULTS = ("conftest.py", "*/conftest.py", "pytest.ini", "tox.ini", "setup.cfg", "pyproject.toml")
+
+
+def tree(repo: str, commit: str) -> dict[str, str]:
+    """Every blob path at commit, with its blob sha."""
+    out = git(repo, "ls-tree", "-r", "-z", "--full-tree", commit).stdout
+    files = {}
+    for entry in filter(None, out.split("\0")):
+        meta, path = entry.split("\t", 1)
+        kind, sha = meta.split()[1:3]
+        if kind == "blob":
+            files[path] = sha
+    return files
+
+
+def frozen_patterns(contract: dict) -> list[str]:
+    scope = contract.get("scope") or {}
+    return list(scope.get("test_files") or []) + list(scope.get("test_support") or [])
+
+
+def frozen_set(repo: str, red: str, contract: dict) -> dict[str, str]:
+    """The frozen set: {path: blob} for every path at the RED matching a frozen pattern."""
+    patterns = frozen_patterns(contract)
+    return {path: sha for path, sha in sorted(tree(repo, rev(repo, red)).items()) if matches(path, patterns)}
+
+
 def matches(path: str, patterns: list[str]) -> bool:
     return any(path == pattern or fnmatch.fnmatchcase(path, pattern) for pattern in patterns)
 
@@ -73,7 +107,6 @@ def run_checks(contract: dict, repo: str, head_name: str, base_ref: str | None, 
     scope = contract.get("scope") or {}
     target = (contract.get("targets") or [{}])[0]
     assigned = list(scope.get("assigned_files") or [])
-    tests = list(scope.get("test_files") or [])
     frozen_out = list(scope.get("prohibited") or []) + list(scope.get("read_only") or [])
     base, red, head = rev(repo, target["base"]), rev(repo, target["red"]), rev(repo, head_name)
 
@@ -85,7 +118,7 @@ def run_checks(contract: dict, repo: str, head_name: str, base_ref: str | None, 
     parents = git(repo, "rev-list", "--parents", "-n", "1", red).stdout.split()[1:]
     record("red.parent", parents == [base], f"parents {parents}, base {base}")
     red_files = changed(repo, base, red)
-    stray = [path for path in red_files if not matches(path, tests)]
+    stray = [path for path in red_files if not matches(path, frozen_patterns(contract))]
     record("red.tests_only", bool(red_files) and not stray, f"changed {red_files}; not test files {stray}")
     record("red.source_rev", contract.get("source_rev") == target.get("red"),
            f"source_rev {contract.get('source_rev')}, targets[0].red {target.get('red')}")
@@ -96,13 +129,26 @@ def run_checks(contract: dict, repo: str, head_name: str, base_ref: str | None, 
 
     start = git(repo, "merge-base", rev(repo, base_ref) if base_ref else base, head).stdout.strip()
     slice_files = changed(repo, start, head)
-    outside = [path for path in slice_files if not (matches(path, assigned) or matches(path, tests))]
+    outside = [path for path in slice_files if not (matches(path, assigned) or matches(path, frozen_patterns(contract)))]
     record("scope.assigned", not outside, f"from {start[:12]}: {len(slice_files)} files; outside lease {outside}")
     forbidden = [path for path in slice_files if matches(path, frozen_out)]
     record("scope.prohibited", not forbidden, f"prohibited or read-only touched {forbidden}")
 
-    drift = [path for path in tests if "*" not in path and blob(repo, red, path) != blob(repo, head, path)]
-    record("frozen.blobs", not drift, f"frozen files that differ from the RED {drift}")
+    frozen = frozen_set(repo, red, contract)
+    red_tree = tree(repo, red)
+    declared = [p for p in frozen_patterns(contract) if not any(ch in p for ch in "*?[") and p not in red_tree]
+    record("frozen.declared", not declared, f"declared frozen paths absent at the RED {declared}")
+    head_tree = tree(repo, head)
+    drift = sorted(path for path, sha in frozen.items() if head_tree.get(path) != sha)
+    record("frozen.blobs", not drift, f"{len(frozen)} frozen files; changed, deleted or renamed {drift}")
+    added = sorted(path for path in head_tree if matches(path, frozen_patterns(contract)) and path not in frozen)
+    record("frozen.additions", not added, f"new files under frozen patterns {added}")
+    oracle = list(ORACLE_DEFAULTS) + list(scope.get("oracle_files") or [])
+    oracle_changed = [path for path in slice_files if matches(path, oracle)]
+    unassigned = [path for path in oracle_changed if not matches(path, assigned)]
+    record("oracle.files", not unassigned,
+           f"oracle files changed without assignment {unassigned}" if unassigned
+           else f"assigned oracle files changed {oracle_changed}; required-test evidence must confirm the frozen tests still ran")
     return checks
 
 
