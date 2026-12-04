@@ -128,7 +128,7 @@ Repeat for each factory repo. Add `--force` only if the user agrees to overwrite
 | File (from `templates/workflows/`) | Check name | Does |
 |---|---|---|
 | `owner-held.yml` | `owner-held` | Fails while the `owner-held` label is set |
-| `rizzline-scope.yml` | `rizzline-scope` | For a branch a lease names: verifies the slice against its contract (`verify_head.py`), with leases read from the base commit. For any other branch: reports "not a slice" and passes, so the required review applies. |
+| `rizzline-scope.yml` | `rizzline-scope` | For a branch a lease names: checks the lease itself (repository, fork, expiry, revocation, conflicts) and verifies the slice against its contract, all read from the base commit. For an unleased branch: a governance-only PR takes the code-owner review path. Implementation files fail in the governed and strict profiles, and only warn in advisory. |
 | `secret-scan.yml` | `secret-scan` | gitleaks over full history, version pinned and checksum-verified |
 | the repo's own test workflow | e.g. `test` | Already exists, or add one |
 
