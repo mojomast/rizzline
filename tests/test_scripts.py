@@ -45,11 +45,13 @@ class ContractHashTests(unittest.TestCase):
         self.assertIn(b"\\u00e9", contract_hash.canonical({"t": "é"}))
 
     def test_cli_expect_mismatch_exits_1(self):
+        # Uses the shipped example: since RZ-01 a contract must be schema-valid to have an identity.
+        contract = json.loads((TEMPLATES / "contract.example.json").read_text())
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp, "c.json")
-            path.write_text(json.dumps({"id": "x"}))
+            path.write_text(json.dumps(contract))
             self.assertEqual(contract_hash.main([str(path), "--expect", "0" * 64]), 1)
-            digest = contract_hash.contract_sha256({"id": "x"})
+            digest = contract_hash.contract_sha256(contract)
             self.assertEqual(contract_hash.main([str(path), "--expect", digest]), 0)
 
     def test_template_contract_hashes(self):

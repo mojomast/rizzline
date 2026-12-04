@@ -146,8 +146,8 @@ class LeaseCheckTests(RepoCase):
 
     def test_unleased_branch_is_not_a_slice(self):
         code, lines = lease_check.check(self.repo, self.base, self.red, "docs/typo")
-        self.assertEqual(code, 0)
-        self.assertIn("not a slice", lines[0])
+        self.assertEqual(code, 0)  # advisory by default (no config): a warning, not a pass claim
+        self.assertTrue(any(line.split()[:2] == ["WARN", "lease.none"] for line in lines), lines)
 
     def test_a_clean_slice_passes(self):
         self.land_lease("feat/x")
@@ -163,7 +163,7 @@ class LeaseCheckTests(RepoCase):
         head = self.commit("cheat")
         code, lines = lease_check.check(self.repo, self.trunk, head, "feat/x")
         self.assertEqual(code, 1)
-        self.assertTrue(any(line.startswith("FAIL  frozen.blobs") for line in lines), lines)
+        self.assertTrue(any(line.split()[:2] == ["FAIL", "frozen.blobs"] for line in lines), lines)
 
     def test_a_pending_approval_fails(self):
         self.land_lease("feat/x", approved="PENDING: the owner's own line")
@@ -171,7 +171,7 @@ class LeaseCheckTests(RepoCase):
         head = self.commit("slice")
         code, lines = lease_check.check(self.repo, self.trunk, head, "feat/x")
         self.assertEqual(code, 1)
-        self.assertTrue(any(line.startswith("FAIL  contract.approved") for line in lines), lines)
+        self.assertTrue(any(line.split()[:2] == ["FAIL", "contract.approved"] for line in lines), lines)
 
     def test_a_lease_added_by_the_pr_itself_is_ignored(self):
         self.git("checkout", "-q", "-b", "feat/y", self.red)
@@ -179,8 +179,8 @@ class LeaseCheckTests(RepoCase):
         self.write("app/anything.py", "z = 1\n")
         head = self.commit("self-lease")
         code, lines = lease_check.check(self.repo, self.base, head, "feat/y")
-        self.assertEqual(code, 0)
-        self.assertIn("not a slice", lines[0])
+        self.assertEqual(code, 0)  # advisory: the self-written lease is ignored, so the PR is unleased
+        self.assertTrue(any(line.split()[:2] == ["WARN", "lease.none"] for line in lines), lines)
 
 
 if __name__ == "__main__":
