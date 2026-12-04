@@ -1,0 +1,9 @@
+{
+  "id": "rz-02-frozen-set-integrity",
+  "repo": "mojomast/rizzline",
+  "branch": "feat/rz-02-frozen-set-integrity",
+  "contract_sha256": "73d2089a75353f3143fd48972cf4d3bda9515534d81b203360e243f2a0b9ea19",
+  "source_rev": "6803d03d59546520de7315032d4231af1f903da2",
+  "expires_at": "2026-12-18T00:00:00Z",
+  "approved_by": "Kyle: approved: rz-02-frozen-set-integrity 73d2089a75353f3143fd48972cf4d3bda9515534d81b203360e243f2a0b9ea19 (RED 6803d03d59546520de7315032d4231af1f903da2 on red/rz-02-frozen-set-integrity)."
+}
