@@ -204,6 +204,7 @@ All standard library, all tested (`python -m unittest discover -s tests`).
 | [`contract_hash.py`](skills/rizzline/scripts/contract_hash.py) | Canonical sha256 of a contract without its `review` block; `--expect` to assert |
 | [`verify_head.py`](skills/rizzline/scripts/verify_head.py) | RED provenance, fast-forward ancestry, lease scope (ignoring base merges), prohibited files, frozen test blobs |
 | [`compare_junit.py`](skills/rizzline/scripts/compare_junit.py) | Base vs head **sets** of failing ids, subtests included; a missing report is UNKNOWN, never clean |
+| [`merge_gate.py`](skills/rizzline/scripts/merge_gate.py) | Merge eligibility at one exact head: required checks (latest attempt, pinned app), statuses, reviews at the head; pinned merge command; unknown never eligible |
 | [`pr_state.py`](skills/rizzline/scripts/pr_state.py) | Exact head, reviews at that head, paginated check-run summary (REST only) |
 | [`channel_read.py`](skills/rizzline/scripts/channel_read.py) | Channel posts sorted by verified login and marker; impostors and role violations flagged |
 | [`doctor.py`](skills/rizzline/scripts/doctor.py) | Read-only setup check across prerequisites, config, identities, channel, labels, gates and grant, with the next step for each problem |
