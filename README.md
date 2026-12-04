@@ -14,6 +14,20 @@ only behind frozen tests and approvals the owner typed.
 
 ---
 
+## Status and limitations (read this first)
+
+Rizzline is early. An audit of this repository (`docs/audit/2026-12-04-architecture-audit.md`)
+found that **today every guarantee depends on agent cooperation**, or on a workflow the PR under
+review can rewrite.
+
+- The scripts are reliable verification aids for a cooperative agent. They aren't yet an
+  enforcement boundary.
+- The hardening plan is in [`docs/roadmap.md`](docs/roadmap.md):
+  - **Phase 1:** a correct deterministic core;
+  - **Phase 2:** enforcement by GitHub rulesets and base-defined workflows.
+- The threat model is in [`docs/threat-model.md`](docs/threat-model.md), and what is enforced
+  where is in [`docs/invariants.md`](docs/invariants.md).
+
 ## Why
 
 Put several AI agents on one codebase and the hard part stops being code. It becomes **trust**:
@@ -190,6 +204,7 @@ All standard library, all tested (`python -m unittest discover -s tests`).
 | [`contract_hash.py`](skills/rizzline/scripts/contract_hash.py) | Canonical sha256 of a contract without its `review` block; `--expect` to assert |
 | [`verify_head.py`](skills/rizzline/scripts/verify_head.py) | RED provenance, fast-forward ancestry, lease scope (ignoring base merges), prohibited files, frozen test blobs |
 | [`compare_junit.py`](skills/rizzline/scripts/compare_junit.py) | Base vs head **sets** of failing ids, subtests included; a missing report is UNKNOWN, never clean |
+| [`merge_gate.py`](skills/rizzline/scripts/merge_gate.py) | Merge eligibility at one exact head: required checks (latest attempt, pinned app), statuses, reviews at the head; pinned merge command; unknown never eligible |
 | [`pr_state.py`](skills/rizzline/scripts/pr_state.py) | Exact head, reviews at that head, paginated check-run summary (REST only) |
 | [`channel_read.py`](skills/rizzline/scripts/channel_read.py) | Channel posts sorted by verified login and marker; impostors and role violations flagged |
 | [`doctor.py`](skills/rizzline/scripts/doctor.py) | Read-only setup check across prerequisites, config, identities, channel, labels, gates and grant, with the next step for each problem |

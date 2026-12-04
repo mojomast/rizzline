@@ -1,0 +1,160 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "statement": "Complete evidence at the head is eligible, with head, base and a merge command pinned to the head; evidence on later pages is found.",
+      "tests": [
+        "tests/test_rz07_merge_gate.py::EligibleTests::test_complete_evidence_at_the_head_is_eligible_and_pinned",
+        "tests/test_rz07_merge_gate.py::EligibleTests::test_evidence_on_later_pages_is_found"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "A missing required check, and a skipped, cancelled, neutral or pending one, are ineligible.",
+      "tests": [
+        "tests/test_rz07_merge_gate.py::CheckTests::test_a_missing_required_check_is_not_eligible",
+        "tests/test_rz07_merge_gate.py::CheckTests::test_skipped_cancelled_and_pending_required_checks_are_not_eligible"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-003",
+      "statement": "The latest attempt of a check decides.",
+      "tests": [
+        "tests/test_rz07_merge_gate.py::CheckTests::test_the_latest_attempt_decides"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-004",
+      "statement": "A same-name check from another app doesn't count when pinned, and is ambiguous when unpinned.",
+      "tests": [
+        "tests/test_rz07_merge_gate.py::CheckTests::test_a_same_name_check_from_another_app_does_not_count",
+        "tests/test_rz07_merge_gate.py::CheckTests::test_an_unpinned_check_reported_by_two_apps_is_ambiguous"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-005",
+      "statement": "A required commit status must be success in its latest state.",
+      "tests": [
+        "tests/test_rz07_merge_gate.py::CheckTests::test_a_required_commit_status_must_be_success"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-006",
+      "statement": "Stale, dismissed and out-of-policy approvals don't count; a change request at the head blocks; verdict-line reviews count only when they name the head.",
+      "tests": [
+        "tests/test_rz07_merge_gate.py::ReviewTests::test_an_approval_at_an_older_head_is_stale",
+        "tests/test_rz07_merge_gate.py::ReviewTests::test_a_dismissed_approval_does_not_count",
+        "tests/test_rz07_merge_gate.py::ReviewTests::test_an_approval_from_a_login_outside_the_policy_does_not_count",
+        "tests/test_rz07_merge_gate.py::ReviewTests::test_a_change_request_at_the_head_blocks",
+        "tests/test_rz07_merge_gate.py::ReviewTests::test_a_verdict_line_review_counts_only_when_it_names_the_head"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-007",
+      "statement": "Draft and closed PRs are ineligible; API errors are unknown with exit 2; the CLI exits 0 eligible, 1 not.",
+      "tests": [
+        "tests/test_rz07_merge_gate.py::StateTests::test_closed_and_draft_prs_are_not_eligible",
+        "tests/test_rz07_merge_gate.py::StateTests::test_api_errors_are_unknown_and_exit_2",
+        "tests/test_rz07_merge_gate.py::StateTests::test_cli_exit_codes_follow_the_verdict"
+      ],
+      "verification": "test"
+    }
+  ],
+  "authorization": {
+    "human_gates": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish"
+    ],
+    "not_authorized": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish",
+      "force-push",
+      "branch deletion",
+      "edit approved tests",
+      "change rulesets or branch protection",
+      "change credentials"
+    ]
+  },
+  "contract_version": "rizzline/1",
+  "id": "rz-07-merge-eligibility",
+  "interfaces": [
+    {
+      "change": "add",
+      "kind": "cli",
+      "name": "skills/rizzline/scripts/merge_gate.py",
+      "notes": "evaluate(repo, number, policy, api) -> {eligible, unknown, head, base_sha, reasons, merge_command}; main(argv, api=gh_api) with --policy-json or --config (merge_policy); reason codes check.missing, check.ambiguous, check.not_success, review.changes_requested, review.stale, review.missing, pr.not_open, pr.draft, api.error."
+    }
+  ],
+  "notes": "Protects INV-12 (docs/invariants.md). RED: 16 tests, all fail. pr_state.py stays as a display tool; merge_gate.py is the decision. Platform enforcement of the same rules is RZ-08 (ruleset), so this verdict is defence in depth, not the only barrier. Authored by the outside reviewer under the 2026-12-04 architecture directive; it needs the owner's own approval. Base is main eb17b0f3.",
+  "outcome": {
+    "observable_behavior": [
+      "missing, skipped, cancelled, pending or spoofed required checks block",
+      "stale, dismissed or wrong-login approvals don't count",
+      "unknown never means eligible"
+    ],
+    "summary": "A new merge_gate.py evaluates a PR at its exact head: paginated check runs, statuses and reviews; required checks by name, optionally pinned to an app id, using each check's latest attempt; only completed successes count; same-name checks from other apps are ignored when pinned and ambiguous when not. Reviews from policy logins: the latest per login, approval at the head required, change requests at the head block, stale and dismissed approvals don't count, and verdict-line reviews must name the head. Draft and closed PRs are ineligible. API errors are unknown (exit 2). The verdict records head and base and a merge command pinned to the head."
+  },
+  "review": {
+    "approved_at": "2026-12-04T21:18:00Z",
+    "approved_by": "Kyle: approved: rz-07-merge-eligibility 383607aa58a1d3de354944fcd5dcd40b762410923c6ad3ea038c1363366d5567 (RED 29bc04509279f56b8e1f2131ac12c106130de430 on red/rz-07-merge-eligibility).",
+    "note": "owner line typed in chat and relayed verbatim; a record, not enforced authority (ADR-0002, ADR-0004)",
+    "profile": "advisory",
+    "status": "approved"
+  },
+  "risk": {
+    "blast_radius": "the merge verdict agents act on",
+    "reasons": [
+      "a wrong verdict merges unreviewed or unverified code; the ruleset (RZ-08) remains the enforcement"
+    ],
+    "tier": "medium"
+  },
+  "scope": {
+    "assigned_files": [
+      "skills/rizzline/scripts/merge_gate.py",
+      "skills/rizzline/SKILL.md",
+      "README.md"
+    ],
+    "prohibited": [
+      ".github/**",
+      ".rizzline/**",
+      "CODEOWNERS",
+      "LICENSE"
+    ],
+    "read_only": [
+      "skills/rizzline/scripts/pr_state.py"
+    ],
+    "test_files": [
+      "tests/test_rz07_merge_gate.py"
+    ]
+  },
+  "source_rev": "29bc04509279f56b8e1f2131ac12c106130de430",
+  "supersedes": [],
+  "targets": [
+    {
+      "base": "eb17b0f3f25cbed36d09e028f3aab683b5f7e7d3",
+      "red": "29bc04509279f56b8e1f2131ac12c106130de430",
+      "red_branch": "red/rz-07-merge-eligibility",
+      "repo": "mojomast/rizzline"
+    }
+  ],
+  "title": "Merge gate: eligibility at one exact head from complete, latest, correctly sourced evidence",
+  "verification": {
+    "commands": [
+      "python3 -m unittest discover -s tests -v"
+    ],
+    "independent": true,
+    "integration": false
+  }
+}

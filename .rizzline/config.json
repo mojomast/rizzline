@@ -1,0 +1,32 @@
+{
+  "schema": "rizzline.config/1",
+  "profile": "advisory",
+  "initialized": false,
+  "mode": "solo",
+  "identity_shared": true,
+  "control_repo": "mojomast/rizzline",
+  "channel_issue": null,
+  "repos": [
+    "mojomast/rizzline"
+  ],
+  "default_branch": "main",
+  "roles": {
+    "owner": [
+      "mojomast"
+    ],
+    "reviewer": [
+      "mojomast"
+    ],
+    "review_bot": []
+  },
+  "required_checks": [
+    "unittest (3.10)",
+    "unittest (3.12)",
+    "unittest (3.13)"
+  ],
+  "bootstrap": {
+    "line": "Kyle: bootstrap rizzline in the advisory profile until RZ-08 merges and the ruleset is on.",
+    "recorded": "mojomast/rizzline#2 comment 7424525559",
+    "ends_when": "RZ-08 merges and the owner turns on the ruleset (ADR-0005)"
+  }
+}

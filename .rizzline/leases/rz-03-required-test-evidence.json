@@ -1,0 +1,9 @@
+{
+  "id": "rz-03-required-test-evidence",
+  "repo": "mojomast/rizzline",
+  "branch": "feat/rz-03-required-test-evidence",
+  "contract_sha256": "3d9482a61a8e96dcc333df09d0a510326570dca885f79356625fc4161ee72136",
+  "source_rev": "ef6515e29858e79b1c013590d51fde39830718fd",
+  "expires_at": "2026-12-18T00:00:00Z",
+  "approved_by": "Kyle: approved: rz-03-required-test-evidence 3d9482a61a8e96dcc333df09d0a510326570dca885f79356625fc4161ee72136 (RED ef6515e29858e79b1c013590d51fde39830718fd on red/rz-03-required-test-evidence)."
+}

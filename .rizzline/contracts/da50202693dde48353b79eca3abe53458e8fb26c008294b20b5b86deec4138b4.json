@@ -1,0 +1,163 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "statement": "loads_strict refuses duplicate keys at any depth, NaN and Infinity, floats, integers beyond 2**53-1, non-ASCII keys, a byte-order mark and a non-object top level, each with a reason naming the problem; non-ASCII string values are kept.",
+      "tests": [
+        "tests/test_rz01_canonical.py::StrictParsingTests::test_duplicate_keys_are_refused_at_any_depth",
+        "tests/test_rz01_canonical.py::StrictParsingTests::test_nan_and_infinity_are_refused",
+        "tests/test_rz01_canonical.py::StrictParsingTests::test_floats_are_refused",
+        "tests/test_rz01_canonical.py::StrictParsingTests::test_integers_outside_the_safe_range_are_refused",
+        "tests/test_rz01_canonical.py::StrictParsingTests::test_non_ascii_keys_are_refused_but_non_ascii_values_are_kept",
+        "tests/test_rz01_canonical.py::StrictParsingTests::test_a_byte_order_mark_and_a_non_object_top_level_are_refused"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "canonical_bytes produces exactly the ADR-0003 bytes for a known vector and refuses values outside the model; contract_sha256 refuses them too.",
+      "tests": [
+        "tests/test_rz01_canonical.py::CanonicalBytesTests::test_known_vector",
+        "tests/test_rz01_canonical.py::CanonicalBytesTests::test_canonical_bytes_refuse_values_outside_the_model",
+        "tests/test_rz01_canonical.py::CanonicalBytesTests::test_contract_sha256_refuses_values_outside_the_model"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-003",
+      "statement": "contract_schema.validate returns [] for the shipped example and path-named errors for missing required fields, unknown versions (acdd/1 accepted), duplicate or test-less criteria, bad shas, source_rev not equal to targets[0].red, and unknown top-level keys.",
+      "tests": [
+        "tests/test_rz01_canonical.py::SchemaTests::test_the_shipped_example_is_valid",
+        "tests/test_rz01_canonical.py::SchemaTests::test_missing_required_fields_are_named_by_path",
+        "tests/test_rz01_canonical.py::SchemaTests::test_unknown_contract_versions_are_refused",
+        "tests/test_rz01_canonical.py::SchemaTests::test_criteria_need_unique_ids_and_at_least_one_test",
+        "tests/test_rz01_canonical.py::SchemaTests::test_shas_and_source_rev_are_checked",
+        "tests/test_rz01_canonical.py::SchemaTests::test_unknown_top_level_keys_are_refused"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-004",
+      "statement": "contract_hash.py exits 2 for a file with a duplicate key or a schema error.",
+      "tests": [
+        "tests/test_rz01_canonical.py::IdentityTests::test_cli_exits_2_on_a_duplicate_key_or_a_schema_error"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-005",
+      "regression": true,
+      "statement": "The shipped example keeps its identity 70e0a447...; the --expect test uses a schema-valid contract.",
+      "tests": [
+        "tests/test_rz01_canonical.py::IdentityTests::test_the_example_keeps_its_identity",
+        "tests/test_scripts.py::ContractHashTests::test_cli_expect_mismatch_exits_1"
+      ],
+      "verification": "test"
+    }
+  ],
+  "authorization": {
+    "human_gates": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish"
+    ],
+    "not_authorized": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish",
+      "force-push",
+      "branch deletion",
+      "edit approved tests",
+      "change rulesets or branch protection",
+      "change credentials"
+    ]
+  },
+  "contract_version": "rizzline/1",
+  "id": "rz-01-canonical-contract-v1",
+  "interfaces": [
+    {
+      "change": "add",
+      "kind": "module",
+      "name": "skills/rizzline/scripts/canonical.py",
+      "notes": "CanonicalError(ValueError); loads_strict(text) -> dict; canonical_bytes(value) -> bytes; check_model(value)."
+    },
+    {
+      "change": "add",
+      "kind": "module",
+      "name": "skills/rizzline/scripts/contract_schema.py",
+      "notes": "validate(contract) -> list[str] of path-named errors; versions rizzline/1 and acdd/1; optional scope.test_support and scope.oracle_files are known fields."
+    },
+    {
+      "change": "modify",
+      "kind": "cli",
+      "name": "skills/rizzline/scripts/contract_hash.py",
+      "notes": "load_contract(path) uses loads_strict; contract_sha256 uses canonical_bytes; main validates the schema and exits 2 with reasons."
+    }
+  ],
+  "notes": "Protects INV-01, INV-02 (docs/invariants.md). RED: 17 tests, 16 fail and 1 passes (AC-005, regression); tests/test_scripts.py's --expect test is updated in the RED to use the schema-valid example because a bare {\"id\": \"x\"} has no identity after this contract. Authored by the outside reviewer under the 2026-12-04 architecture directive; it needs the owner's own approval. Base is main eb17b0f3.",
+  "outcome": {
+    "observable_behavior": [
+      "contract_hash.py exits 2 with a named reason for duplicate keys, floats, NaN or schema errors",
+      "two documents that differ cannot share an identity",
+      "the shipped example keeps hash 70e0a447"
+    ],
+    "summary": "Contract identity becomes unambiguous across implementations (ADR-0003): strict parsing refuses duplicate keys, floats, NaN, out-of-range integers, non-ASCII keys, a BOM and non-object tops; canonical bytes are specified; a contract must satisfy the rizzline/1 schema (or the acdd/1 alias) to have an identity. Valid contracts keep today's hash."
+  },
+  "review": {
+    "approved_at": "2026-12-04T21:18:00Z",
+    "approved_by": "Kyle: approved: rz-01-canonical-contract-v1 da50202693dde48353b79eca3abe53458e8fb26c008294b20b5b86deec4138b4 (RED ccf9d77c64eddd3f2b7964aea4c123cd3a854afc on red/rz-01-canonical-contract-v1).",
+    "note": "owner line typed in chat and relayed verbatim; a record, not enforced authority (ADR-0002, ADR-0004)",
+    "profile": "advisory",
+    "status": "approved"
+  },
+  "risk": {
+    "blast_radius": "contract identity for every rizzline contract",
+    "reasons": [
+      "every gate keys on the contract hash; an ambiguous identity breaks them all"
+    ],
+    "tier": "medium"
+  },
+  "scope": {
+    "assigned_files": [
+      "skills/rizzline/scripts/canonical.py",
+      "skills/rizzline/scripts/contract_schema.py",
+      "skills/rizzline/scripts/contract_hash.py",
+      "skills/rizzline/references/contracts.md"
+    ],
+    "prohibited": [
+      ".github/**",
+      ".rizzline/**",
+      "CODEOWNERS",
+      "LICENSE"
+    ],
+    "read_only": [
+      "docs/adr/0003-canonical-json-v1.md"
+    ],
+    "test_files": [
+      "tests/test_rz01_canonical.py",
+      "tests/test_scripts.py"
+    ]
+  },
+  "source_rev": "ccf9d77c64eddd3f2b7964aea4c123cd3a854afc",
+  "supersedes": [],
+  "targets": [
+    {
+      "base": "eb17b0f3f25cbed36d09e028f3aab683b5f7e7d3",
+      "red": "ccf9d77c64eddd3f2b7964aea4c123cd3a854afc",
+      "red_branch": "red/rz-01-canonical-contract-v1",
+      "repo": "mojomast/rizzline"
+    }
+  ],
+  "title": "Contract identity: canonical JSON v1 and rizzline/1 schema validation",
+  "verification": {
+    "commands": [
+      "python3 -m unittest discover -s tests -v"
+    ],
+    "independent": true,
+    "integration": false
+  }
+}

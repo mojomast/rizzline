@@ -145,6 +145,9 @@ whose `commit_id` is the head.
 
 Merge only when every one of these holds at the same `head.sha`:
 
+- `scripts/merge_gate.py` says ELIGIBLE at that head. It checks every required check's latest
+  attempt from the right app, and the reviews at the head, with full pagination; unknown is never
+  eligible;
 - it is verified (`scripts/verify_head.py`);
 - every required check run succeeded;
 - the independent review the gate needs is an APPROVE at that `commit_id`;
