@@ -108,29 +108,50 @@ When you act as outside reviewer or orchestrator, follow skills/rizzline/SKILL.m
 Requirements: `git`, Python 3.10+, the [GitHub CLI](https://cli.github.com/) (`gh`)
 authenticated as the reviewer identity. No Python packages.
 
-## Set up GitHub for it (about 15 minutes)
+## Get started: let the agent onboard you (about an hour, once)
 
-1. **Identities.** Give each role its own login:
-   - the owner: a personal account;
-   - the outside reviewer: a machine user or app;
-   - the coordinator: a GitHub App;
-   - the review bot: a separate GitHub App.
+After installing, open your agent in any of your repositories and say:
 
-   With separate logins, every claim is attributable. → [`references/github.md`](skills/rizzline/references/github.md)
-2. **Channel.** Open and pin an issue with the header from
-   [`templates/channel-post.md`](skills/rizzline/templates/channel-post.md). It lists the role
-   logins, so posts from anyone else are ignored.
-3. **Required checks.** At minimum:
-   - your test suite;
-   - a lease or scope check;
-   - a full-history secret scan;
-   - a lint ratchet;
-   - [`owner-held`](skills/rizzline/templates/workflows/owner-held.yml), the owner's brake.
-4. **Delegation.** The owner posts a grant listing exactly what the reviewer may do alone
-   (example in [`references/authority.md`](skills/rizzline/references/authority.md)). Everything
-   else waits for a typed line.
+> **Set up rizzline for me.**
 
-Then tell your agent: *"Act as the rizzline outside reviewer for OWNER/REPO, channel issue #N."*
+The skill switches into a guided onboarding
+([`references/onboarding.md`](skills/rizzline/references/onboarding.md)). Each stage ends with
+`doctor.py` showing what passed and what to fix next:
+
+| Stage | What happens | Who |
+|---|---|---|
+| 0 · Prerequisites | git, Python, `gh` logged in, gitleaks | agent checks, you install |
+| 1 · Interview | your repos, the owner, which agents fill which roles, solo or full mode | you answer |
+| 2 · Identities | one GitHub login per role: you, the reviewer, the coordinator app, the review bot app | you create, agent verifies |
+| 3 · Config | `.rizzline/config.json` in the control repo, landed as your first rizzline PR | agent |
+| 4 · Channel | the pinned coordination issue, with every role login in its header | agent opens, you pin |
+| 5 · Labels | `owner-held`, `needs-owner`, `lease`, `slice` | agent, with your yes |
+| 6 · Gates | `owner-held`, `rizzline-scope` and `secret-scan` workflows, plus a branch ruleset | agent opens the PR, **you** set the ruleset |
+| 7 · Grant | your written delegation of the low-risk gates, posted from your account | you |
+| 8 · Practice run | one tiny contract end to end: RED, your line, lease, slice, review, pinned merge | together |
+| 9 · Hand-over | doctor green, loop scheduled, you know the three things you'll be asked for | agent |
+
+The agent never changes rulesets, app permissions, visibility or tokens. It walks you through
+those steps and verifies the result.
+
+```console
+$ python skills/rizzline/scripts/doctor.py --config .rizzline/config.json
+PASS  prereqs     gh authenticated as alice-factory-reviewer
+PASS  config      solo mode, 1 repo(s), channel OWNER/app#1
+WARN  identities  the outside reviewer posts as the owner (shared identity)
+                → Relays must name who typed each owner line, when and where; give the reviewer its own login when you can (onboarding Stage 2).
+PASS  channel     OWNER/app#1 is open: Orchestrator channel (outside reviewer ↔ coordinator)
+PASS  labels      OWNER/app: all labels present
+FAIL  gates       OWNER/app: no ruleset applies to main (or it isn't readable)
+                → The owner adds a branch ruleset (onboarding Stage 6, step 2); never change it yourself.
+WARN  grant       no delegation grant recorded
+                → Without one, every merge waits for a typed owner line. See onboarding Stage 7.
+
+1 FAIL, 2 WARN
+```
+
+Already set up? Tell your agent: *"Act as the rizzline outside reviewer for OWNER/REPO, channel
+issue #N."*
 
 ## What the agent does
 
@@ -171,6 +192,8 @@ All standard library, all tested (`python -m unittest discover -s tests`).
 | [`compare_junit.py`](skills/rizzline/scripts/compare_junit.py) | Base vs head **sets** of failing ids, subtests included; a missing report is UNKNOWN, never clean |
 | [`pr_state.py`](skills/rizzline/scripts/pr_state.py) | Exact head, reviews at that head, paginated check-run summary (REST only) |
 | [`channel_read.py`](skills/rizzline/scripts/channel_read.py) | Channel posts sorted by verified login and marker; impostors and role violations flagged |
+| [`doctor.py`](skills/rizzline/scripts/doctor.py) | Read-only setup check across prerequisites, config, identities, channel, labels, gates and grant, with the next step for each problem |
+| [`lease_check.py`](skills/rizzline/scripts/lease_check.py) | The `rizzline-scope` gate: finds the lease for a PR's branch at the base commit, checks the contract hash and approval, runs every `verify_head` check |
 
 ```console
 $ python skills/rizzline/scripts/verify_head.py contract.json --head 2a84804 --base-ref origin/main
@@ -189,6 +212,7 @@ PASS  frozen.blobs      frozen files that differ from the RED []
 skills/rizzline/
 ├── SKILL.md                    the loop, the rules, when to read what
 ├── references/
+│   ├── onboarding.md           guided first-run setup, stage by stage, with doctor checks
 │   ├── github.md               identities, the channel issue, markers, REST recipes, CI as gates
 │   ├── concepts.md             roles, artifacts, gates
 │   ├── contracts.md            shape, hash, acceptance criteria that survive review, the RED
@@ -199,9 +223,10 @@ skills/rizzline/
 │   ├── unattended.md           bottlenecks, alerts, lossless recovery, drills, the canary
 │   ├── lessons.md              mistakes that already cost days
 │   └── bypass-catalogue.md     17 ways gates were actually bypassed
-├── templates/                  contract, lease, approval lines, channel posts, PR bodies,
-│                               verdict schema, canary proposal, owner-held workflow
-└── scripts/                    the five tools above
+├── templates/                  config, contract, lease, approval lines, channel posts, PR bodies,
+│   │                           verdict schema, canary proposal
+│   └── workflows/              owner-held, rizzline-scope, secret-scan (copy into .github/workflows)
+└── scripts/                    the seven tools above
 ```
 
 ## FAQ
@@ -230,7 +255,8 @@ unattended. See [`references/unattended.md`](skills/rizzline/references/unattend
 
 Issues and PRs are welcome, especially new entries for `lessons.md` and `bypass-catalogue.md`
 from your own factory. Keep `SKILL.md` short: detail belongs in `references/`. Every script
-stays standard-library only and tested. Run a secret scan before you push.
+stays standard-library only and tested. Run a secret scan before you push. Improvements to onboarding are especially welcome: every
+confusing step a new user hits is a bug.
 
 ## License
 

@@ -1,0 +1,45 @@
+# Copy to .github/workflows/rizzline-scope.yml and make "rizzline-scope" a required check.
+# It runs lease_check.py *from the base commit* (.rizzline/scripts/ on the branch the PR merges
+# into), so a PR can't weaken the check that judges it. Leases and contracts are read from the
+# base commit too.
+name: rizzline-scope
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rizzline-scope-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rizzline-scope:
+    name: rizzline-scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Verify the PR against its lease (scripts and leases from the base commit)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          tools="$RUNNER_TEMP/rizzline"
+          mkdir -p "$tools"
+          for script in lease_check.py verify_head.py contract_hash.py; do
+            if ! git show "$BASE:.rizzline/scripts/$script" > "$tools/$script" 2>/dev/null; then
+              echo "::notice::.rizzline/scripts/$script is not on the base yet (bootstrap PR); nothing to check."
+              exit 0
+            fi
+          done
+          python3 -I "$tools/lease_check.py" --repo . --base "$BASE" --head "$HEAD" --branch "$BRANCH"

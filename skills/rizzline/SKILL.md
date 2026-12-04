@@ -40,10 +40,22 @@ The method rests on two ideas. The second is the *line* in rizzline:
    typed approval line. A click, a relayed "ok", or your reading of what they meant never
    counts.
 
+## First run: onboard before anything else
+
+If the user asks to set up rizzline, or there is no `.rizzline/config.json` in the control
+repository, **stop and onboard first**: follow `references/onboarding.md` stage by stage, and
+run `scripts/doctor.py` at the end of each stage. Onboarding interviews the user, sets up
+identities, the channel issue, labels and gates, records the owner's grant, and finishes with a
+practice contract run end to end.
+
+The owner does every settings step (rulesets, app permissions, visibility) themselves; you guide
+and verify. Start the loop only when the doctor shows no FAIL.
+
 Read the reference you need when you need it:
 
 | When you... | Read |
 |---|---|
+| set up a new factory with a new user | `references/onboarding.md` |
 | set up or use the GitHub channel, identities, markers and API calls | `references/github.md` |
 | need the vocabulary: contract, RED, lease, slice, head, gate | `references/concepts.md` |
 | write or check a contract | `references/contracts.md` |
