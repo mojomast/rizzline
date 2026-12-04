@@ -28,6 +28,7 @@ every agent misbehaves.
 | INV-13 | Verification policy can't be changed by the change it evaluates. | none | platform | RZ-08 | sandbox drill |
 | INV-14 | An initialized factory with missing or broken governance infrastructure fails closed. | none (exit 0) | platform-run script | RZ-08 | `tests/test_rz08_*` |
 | INV-15 | Unknown security-critical state is never reported as passing. | partial | script (doctor) | RZ-09 | `tests/test_rz09_*` |
+| INV-17 | A slice implements only its own contract: no other approved, unmerged contract's RED goes from failing to passing because of it. | none (D-001 happened) | platform-run script | RZ-15 | to be written |
 | INV-16 | A risk class can only raise requirements, never lower them, and agents can't set it. | n/a | script + platform | RZ-10 | `tests/test_rz10_*` |
 
 ## Rules for this register
