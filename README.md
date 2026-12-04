@@ -14,6 +14,20 @@ only behind frozen tests and approvals the owner typed.
 
 ---
 
+## Status and limitations (read this first)
+
+Rizzline is early. An audit of this repository (`docs/audit/2026-12-04-architecture-audit.md`)
+found that **today every guarantee depends on agent cooperation**, or on a workflow the PR under
+review can rewrite.
+
+- The scripts are reliable verification aids for a cooperative agent. They aren't yet an
+  enforcement boundary.
+- The hardening plan is in [`docs/roadmap.md`](docs/roadmap.md):
+  - **Phase 1:** a correct deterministic core;
+  - **Phase 2:** enforcement by GitHub rulesets and base-defined workflows.
+- The threat model is in [`docs/threat-model.md`](docs/threat-model.md), and what is enforced
+  where is in [`docs/invariants.md`](docs/invariants.md).
+
 ## Why
 
 Put several AI agents on one codebase and the hard part stops being code. It becomes **trust**:
