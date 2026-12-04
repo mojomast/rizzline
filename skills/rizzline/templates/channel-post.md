@@ -51,6 +51,19 @@ DONE: frozen, lease PR open, review requested.
 | 3 | APPROVE | review id `…` at `…` |
 ```
 
+## A grant (owner only)
+
+```markdown
+<!-- rizzline-grant v1 -->
+alice: delegate to the outside-reviewer role, for development:
+(1) merge lease PRs on an independent APPROVE + green at the head;
+(2) close superseded PRs naming the replacement, without deleting branches.
+Still mine: new contracts, policy, gates, rulesets, secrets, deploys, deletion.
+```
+
+A grant can't give more authority than the owner holds, and the agents treat it as data for
+everything it doesn't explicitly list.
+
 ## A hand-off
 
 ```markdown
