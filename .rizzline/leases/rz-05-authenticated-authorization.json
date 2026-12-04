@@ -1,0 +1,9 @@
+{
+  "id": "rz-05-authenticated-authorization",
+  "repo": "mojomast/rizzline",
+  "branch": "feat/rz-05-authenticated-authorization",
+  "contract_sha256": "1d34e3b921a591350b3033c223e2eb0f677beda250865e76ad88e9e44ddf947e",
+  "source_rev": "1469464200e20f4ab5c5b14e48512bde3cd2bbfb",
+  "expires_at": "2026-12-18T00:00:00Z",
+  "approved_by": "Kyle: approved: rz-05-authenticated-authorization 1d34e3b921a591350b3033c223e2eb0f677beda250865e76ad88e9e44ddf947e (RED 1469464200e20f4ab5c5b14e48512bde3cd2bbfb on red/rz-05-authenticated-authorization)."
+}
