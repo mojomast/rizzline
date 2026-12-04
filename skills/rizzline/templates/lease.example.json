@@ -1,0 +1,13 @@
+{
+  "id": "api-rate-limit",
+  "contract_sha256": "<64-hex hash of the contract without its review block>",
+  "branch": "feat/api-rate-limit",
+  "source_rev": "1111111111111111111111111111111111111111",
+  "approved_by": "<the owner's line, byte for byte as in the contract>",
+  "scope": {
+    "assigned_files": ["app/limits.py", "docs/limits.md"],
+    "prohibited": [".github/**", "tests/conftest.py", "pyproject.toml"],
+    "read_only": ["app/config.py"],
+    "test_files": ["tests/test_rate_limit.py"]
+  }
+}

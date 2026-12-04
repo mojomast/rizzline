@@ -1,0 +1,26 @@
+# Copy to .github/workflows/owner-held.yml and make "owner-held" a required check.
+# While a PR carries the owner-held label this check fails, so nothing can merge it.
+name: owner-held
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  owner-held:
+    name: owner-held
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fail while the owner-held label is present
+        env:
+          HELD: ${{ contains(github.event.pull_request.labels.*.name, 'owner-held') }}
+        run: |
+          if [ "$HELD" = "true" ]; then
+            echo "::error::The owner holds this pull request (label owner-held)."
+            exit 1
+          fi
+          echo "Not held."

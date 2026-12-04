@@ -1,0 +1,87 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "statement": "rate_limit(key, now) returns False once key has been seen limit times within window seconds, and True again after the window passes.",
+      "tests": [
+        "tests/test_rate_limit.py::test_blocks_after_limit_within_window",
+        "tests/test_rate_limit.py::test_allows_again_after_window"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "A non-string key, a negative now, or a now earlier than the last call for that key raises ValueError and records nothing.",
+      "tests": [
+        "tests/test_rate_limit.py::test_bad_input_is_refused_and_not_recorded"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-003",
+      "regression": true,
+      "statement": "Existing callers that never pass now keep today's behaviour: no limit is applied.",
+      "tests": [
+        "tests/test_rate_limit.py::test_default_callers_are_unchanged"
+      ],
+      "verification": "test"
+    }
+  ],
+  "authorization": {
+    "human_gates": ["merge", "tag", "release", "deploy", "publish"],
+    "not_authorized": ["merge", "tag", "release", "deploy", "publish", "force-push", "branch deletion", "edit approved tests"]
+  },
+  "contract_version": "rizzline/1",
+  "id": "api-rate-limit",
+  "interfaces": [
+    {
+      "change": "add",
+      "kind": "function",
+      "name": "app.limits.rate_limit",
+      "notes": "rate_limit(key: str, now: float | None = None, *, limit: int = 10, window: float = 60.0) -> bool. In-memory, per process. now=None disables limiting (AC-003)."
+    }
+  ],
+  "notes": "Owner decision on the channel (OR-0007). The RED is one tests-only commit on the base: 4 tests, 3 fail at the RED (AC-001, AC-002) and 1 passes as a regression guard (AC-003). A prototype passes all 4 and the full suite. Persistence across processes is deliberately out of scope (card follow-up).",
+  "outcome": {
+    "observable_behavior": [
+      "a client calling more than 10 times a minute gets refused",
+      "malformed limiter input fails loudly instead of being counted",
+      "callers that don't opt in see no change"
+    ],
+    "summary": "Adds an opt-in, in-memory rate limiter so that a single misbehaving client can't exhaust the API worker pool."
+  },
+  "risk": {
+    "blast_radius": "the opt-in limiter function only; no existing caller changes",
+    "reasons": ["new code path on the request hot path when enabled"],
+    "tier": "low"
+  },
+  "scope": {
+    "assigned_files": ["app/limits.py", "docs/limits.md"],
+    "prohibited": [".github/**", "tests/conftest.py", "pyproject.toml"],
+    "read_only": ["app/config.py"],
+    "test_files": ["tests/test_rate_limit.py"]
+  },
+  "source_rev": "1111111111111111111111111111111111111111",
+  "supersedes": [],
+  "targets": [
+    {
+      "base": "0000000000000000000000000000000000000000",
+      "red": "1111111111111111111111111111111111111111",
+      "red_branch": "red/api-rate-limit",
+      "repo": "OWNER/REPO"
+    }
+  ],
+  "title": "API: opt-in in-memory rate limiter",
+  "verification": {
+    "commands": [
+      "python -m pytest -q tests/test_rate_limit.py",
+      "python -m pytest -q"
+    ],
+    "independent": true,
+    "integration": false
+  },
+  "review": {
+    "approved_by": "PENDING: the owner's own line",
+    "status": "pending"
+  }
+}
