@@ -1,0 +1,156 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "statement": "verify_head.frozen_set(repo, red, contract) returns {path: blob} for every RED path matching test_files or test_support.",
+      "tests": [
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_the_frozen_set_is_resolved_from_the_red_tree"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "A clean slice passes every check, and the RED may add declared test_support files.",
+      "tests": [
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_a_clean_slice_passes_every_check",
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_the_red_may_add_declared_support_files"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-003",
+      "statement": "frozen.blobs fails when a frozen file, wildcard-matched or a fixture, is edited, deleted or renamed out of its pattern.",
+      "tests": [
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_editing_a_wildcard_frozen_test_fails",
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_deleting_a_wildcard_frozen_test_fails",
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_renaming_a_frozen_test_out_of_the_pattern_fails",
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_editing_a_frozen_fixture_fails"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-004",
+      "statement": "frozen.additions fails when a new file matches a frozen pattern.",
+      "tests": [
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_adding_a_file_under_a_frozen_pattern_fails"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-005",
+      "statement": "frozen.declared fails when a non-wildcard frozen path is absent at the RED.",
+      "tests": [
+        "tests/test_rz02_frozen.py::FrozenSetTests::test_a_named_test_file_missing_at_the_red_fails"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-006",
+      "statement": "oracle.files fails for an unassigned change to a default or contract-declared oracle file, including a new conftest.py; an assigned oracle change passes and is named in the detail.",
+      "tests": [
+        "tests/test_rz02_frozen.py::OracleTests::test_a_new_conftest_fails_as_an_oracle_change",
+        "tests/test_rz02_frozen.py::OracleTests::test_an_unassigned_test_config_change_fails_as_an_oracle_change",
+        "tests/test_rz02_frozen.py::OracleTests::test_contract_declared_oracle_files_are_frozen_too",
+        "tests/test_rz02_frozen.py::OracleTests::test_an_assigned_oracle_file_passes_but_is_named"
+      ],
+      "verification": "test"
+    }
+  ],
+  "authorization": {
+    "human_gates": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish"
+    ],
+    "not_authorized": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish",
+      "force-push",
+      "branch deletion",
+      "edit approved tests",
+      "change rulesets or branch protection",
+      "change credentials"
+    ]
+  },
+  "contract_version": "rizzline/1",
+  "id": "rz-02-frozen-set-integrity",
+  "interfaces": [
+    {
+      "change": "add",
+      "kind": "function",
+      "name": "verify_head.frozen_set",
+      "notes": "frozen_set(repo, red, contract) -> dict[str, str]; fnmatch semantics where * also matches /."
+    },
+    {
+      "change": "modify",
+      "kind": "function",
+      "name": "verify_head.run_checks",
+      "notes": "adds frozen.declared, frozen.additions and oracle.files; frozen.blobs covers the whole frozen set; red.tests_only and scope.assigned accept test_support."
+    }
+  ],
+  "notes": "Protects INV-03 (docs/invariants.md). RED: 13 tests, all fail. scope.test_support and scope.oracle_files are optional fields that RZ-01's schema already accepts. Integrity is not adequacy: passing frozen tests does not prove the implementation complete. Authored by the outside reviewer under the 2026-12-04 architecture directive; it needs the owner's own approval. Base is main eb17b0f3.",
+  "outcome": {
+    "observable_behavior": [
+      "wildcard-frozen tests can no longer be edited, deleted or renamed",
+      "adding a test under a frozen pattern fails",
+      "a new conftest.py or a pytest.ini deselect fails as an oracle change",
+      "RED fixtures can be declared in scope.test_support"
+    ],
+    "summary": "The frozen set is a deterministic function of the RED commit and the contract: every path matching scope.test_files or scope.test_support at the RED, with its blob. At the head every frozen path keeps its blob, nothing new appears under a frozen pattern, declared paths exist at the RED, and test-oracle files (conftest.py, pytest.ini, tox.ini, setup.cfg, pyproject.toml, plus scope.oracle_files) are unchanged unless assigned."
+  },
+  "review": {
+    "approved_at": "2026-12-04T21:18:00Z",
+    "approved_by": "Kyle: approved: rz-02-frozen-set-integrity 73d2089a75353f3143fd48972cf4d3bda9515534d81b203360e243f2a0b9ea19 (RED 6803d03d59546520de7315032d4231af1f903da2 on red/rz-02-frozen-set-integrity).",
+    "note": "owner line typed in chat and relayed verbatim; a record, not enforced authority (ADR-0002, ADR-0004)",
+    "profile": "advisory",
+    "status": "approved"
+  },
+  "risk": {
+    "blast_radius": "which slices pass frozen-test verification",
+    "reasons": [
+      "the frozen RED is the acceptance contract; weakening it voids every guarantee"
+    ],
+    "tier": "high"
+  },
+  "scope": {
+    "assigned_files": [
+      "skills/rizzline/scripts/verify_head.py",
+      "skills/rizzline/references/verification.md"
+    ],
+    "prohibited": [
+      ".github/**",
+      ".rizzline/**",
+      "CODEOWNERS",
+      "LICENSE"
+    ],
+    "read_only": [
+      "skills/rizzline/scripts/contract_schema.py"
+    ],
+    "test_files": [
+      "tests/test_rz02_frozen.py"
+    ]
+  },
+  "source_rev": "6803d03d59546520de7315032d4231af1f903da2",
+  "supersedes": [],
+  "targets": [
+    {
+      "base": "eb17b0f3f25cbed36d09e028f3aab683b5f7e7d3",
+      "red": "6803d03d59546520de7315032d4231af1f903da2",
+      "red_branch": "red/rz-02-frozen-set-integrity",
+      "repo": "mojomast/rizzline"
+    }
+  ],
+  "title": "Frozen tests: resolve the frozen set at the RED, refuse edits, deletions, renames and additions, and freeze oracle files",
+  "verification": {
+    "commands": [
+      "python3 -m unittest discover -s tests -v"
+    ],
+    "independent": true,
+    "integration": false
+  }
+}

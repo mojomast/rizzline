@@ -1,0 +1,9 @@
+{
+  "id": "rz-04-strict-lease-policy",
+  "repo": "mojomast/rizzline",
+  "branch": "feat/rz-04-strict-lease-policy",
+  "contract_sha256": "4945f188048922c1d21f9d320a1fcd11c0da1b7c1e9e5013965ca06cd8468099",
+  "source_rev": "95434578cbf91d75461b4f0a195db1452017de56",
+  "expires_at": "2026-12-18T00:00:00Z",
+  "approved_by": "Kyle: approved: rz-04-strict-lease-policy 4945f188048922c1d21f9d320a1fcd11c0da1b7c1e9e5013965ca06cd8468099 (RED 95434578cbf91d75461b4f0a195db1452017de56 on red/rz-04-strict-lease-policy)."
+}

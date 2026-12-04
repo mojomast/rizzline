@@ -1,0 +1,147 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "statement": "Authorized instructions and replies carry authority; instructions from a role that may not instruct are not remembered, and replies to them carry none.",
+      "tests": [
+        "tests/test_rz06_channel_trust.py::AuthorityTests::test_an_authorized_instruction_and_reply_carry_authority",
+        "tests/test_rz06_channel_trust.py::AuthorityTests::test_an_instruction_from_a_role_that_may_not_instruct_is_not_remembered"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "Only the owner can issue a grant.",
+      "tests": [
+        "tests/test_rz06_channel_trust.py::AuthorityTests::test_only_the_owner_can_issue_a_grant"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-003",
+      "statement": "A plain post from a known role is authenticated but carries no authority.",
+      "tests": [
+        "tests/test_rz06_channel_trust.py::AuthorityTests::test_a_plain_post_from_a_known_role_is_authentic_but_carries_no_authority"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-004",
+      "statement": "A reused instruction number, a reply before its instruction and an unknown login's instruction carry no authority; edited posts are flagged.",
+      "tests": [
+        "tests/test_rz06_channel_trust.py::PoisoningTests::test_a_reused_instruction_number_loses_authority",
+        "tests/test_rz06_channel_trust.py::PoisoningTests::test_a_reply_before_its_instruction_has_no_authority",
+        "tests/test_rz06_channel_trust.py::PoisoningTests::test_an_unknown_login_cannot_create_an_instruction_number",
+        "tests/test_rz06_channel_trust.py::PoisoningTests::test_edited_posts_are_flagged"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-005",
+      "regression": true,
+      "statement": "A marker that is not on the first line is plain text.",
+      "tests": [
+        "tests/test_rz06_channel_trust.py::PoisoningTests::test_a_marker_that_is_not_the_first_line_is_plain_text"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-006",
+      "statement": "Untrusted bodies are withheld by default and shown with include_untrusted; every post carries authenticated, authority, body_withheld, edited, problems and kind.",
+      "tests": [
+        "tests/test_rz06_channel_trust.py::OutputTests::test_untrusted_bodies_are_withheld_by_default",
+        "tests/test_rz06_channel_trust.py::OutputTests::test_every_post_has_the_trust_fields"
+      ],
+      "verification": "test"
+    }
+  ],
+  "authorization": {
+    "human_gates": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish"
+    ],
+    "not_authorized": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish",
+      "force-push",
+      "branch deletion",
+      "edit approved tests",
+      "change rulesets or branch protection",
+      "change credentials"
+    ]
+  },
+  "contract_version": "rizzline/1",
+  "id": "rz-06-channel-trust",
+  "interfaces": [
+    {
+      "change": "modify",
+      "kind": "function",
+      "name": "channel_read.sort_posts",
+      "notes": "sort_posts(comments, roles, after=0, include_untrusted=False) -> list[dict] with authenticated, authority, edited, body (None when withheld), body_withheld, problems, kind, ref; grant marker <!-- rizzline-grant v1 -->; CLI --include-untrusted."
+    }
+  ],
+  "notes": "Protects INV-11 (docs/invariants.md). RED: 11 tests, 10 fail and 1 passes (AC-005, regression). The existing tests in tests/test_scripts.py keep passing: their problem strings are preserved. Authored by the outside reviewer under the 2026-12-04 architecture directive; it needs the owner's own approval. Base is main eb17b0f3.",
+  "outcome": {
+    "observable_behavior": [
+      "a coordinator or stranger can no longer create an instruction number",
+      "grants are owner-only",
+      "untrusted bodies are withheld by default"
+    ],
+    "summary": "channel_read.sort_posts() reports authenticated (login has a role) and authority (instruction, reply, grant or none) separately. Instructions come only from the reviewer, replies only from the coordinator answering an issued instruction, grants only from the owner. Only authorized instructions are remembered; reused numbers and early replies lose authority; edited posts are flagged; bodies from unknown logins are withheld unless include_untrusted is set."
+  },
+  "review": {
+    "approved_at": "2026-12-04T21:18:00Z",
+    "approved_by": "Kyle: approved: rz-06-channel-trust 5a722d48bcecc9a7dea8166142f90e1f4a745d8b7613a82b5b73bb2e0f4b3b5e (RED 35560dd1e887e45ddac47a34588c719015e14585 on red/rz-06-channel-trust).",
+    "note": "owner line typed in chat and relayed verbatim; a record, not enforced authority (ADR-0002, ADR-0004)",
+    "profile": "advisory",
+    "status": "approved"
+  },
+  "risk": {
+    "blast_radius": "what agents treat as instructions",
+    "reasons": [
+      "the channel is where prompt injection and forged authority arrive"
+    ],
+    "tier": "medium"
+  },
+  "scope": {
+    "assigned_files": [
+      "skills/rizzline/scripts/channel_read.py",
+      "skills/rizzline/references/github.md",
+      "skills/rizzline/templates/channel-post.md"
+    ],
+    "prohibited": [
+      ".github/**",
+      ".rizzline/**",
+      "CODEOWNERS",
+      "LICENSE"
+    ],
+    "read_only": [],
+    "test_files": [
+      "tests/test_rz06_channel_trust.py"
+    ]
+  },
+  "source_rev": "35560dd1e887e45ddac47a34588c719015e14585",
+  "supersedes": [],
+  "targets": [
+    {
+      "base": "eb17b0f3f25cbed36d09e028f3aab683b5f7e7d3",
+      "red": "35560dd1e887e45ddac47a34588c719015e14585",
+      "red_branch": "red/rz-06-channel-trust",
+      "repo": "mojomast/rizzline"
+    }
+  ],
+  "title": "Channel: separate authenticity from authority, refuse poisoning, withhold untrusted content",
+  "verification": {
+    "commands": [
+      "python3 -m unittest discover -s tests -v"
+    ],
+    "independent": true,
+    "integration": false
+  }
+}

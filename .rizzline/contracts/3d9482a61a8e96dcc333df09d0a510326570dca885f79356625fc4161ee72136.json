@@ -1,0 +1,147 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "statement": "All required ids present once and passing exit 0.",
+      "tests": [
+        "tests/test_rz03_evidence.py::RequiredIdTests::test_all_required_ids_passing_exits_0"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "A missing, skipped, duplicated, failing or erroring required id exits 1 and names the reason.",
+      "tests": [
+        "tests/test_rz03_evidence.py::RequiredIdTests::test_a_missing_required_id_fails_and_is_named",
+        "tests/test_rz03_evidence.py::RequiredIdTests::test_a_skipped_required_id_fails",
+        "tests/test_rz03_evidence.py::RequiredIdTests::test_a_duplicated_required_id_fails_as_ambiguous",
+        "tests/test_rz03_evidence.py::RequiredIdTests::test_a_failing_or_erroring_required_id_fails"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-003",
+      "statement": "check_required(load_report(path), ids) reports every reason at once as (id, reason) pairs.",
+      "tests": [
+        "tests/test_rz03_evidence.py::RequiredIdTests::test_check_required_reports_every_reason_at_once"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-004",
+      "statement": "Empty, malformed, non-JUnit, testcase-less and absent reports, an empty required list, and a suite with fewer cases than declared are UNKNOWN (exit 2).",
+      "tests": [
+        "tests/test_rz03_evidence.py::UnknownEvidenceTests::test_empty_malformed_and_absent_reports_are_unknown",
+        "tests/test_rz03_evidence.py::UnknownEvidenceTests::test_an_empty_required_list_is_a_misconfiguration",
+        "tests/test_rz03_evidence.py::UnknownEvidenceTests::test_a_suite_with_fewer_cases_than_declared_is_incomplete"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-005",
+      "statement": "Base comparison fails when a test is skipped or missing at the head, and combines with --required.",
+      "tests": [
+        "tests/test_rz03_evidence.py::BaseComparisonTests::test_a_test_skipped_at_head_but_run_at_base_fails",
+        "tests/test_rz03_evidence.py::BaseComparisonTests::test_a_test_present_at_base_but_missing_at_head_fails",
+        "tests/test_rz03_evidence.py::BaseComparisonTests::test_base_comparison_and_required_ids_combine"
+      ],
+      "verification": "test"
+    },
+    {
+      "id": "AC-006",
+      "regression": true,
+      "statement": "Identical failures at base and head still exit 0.",
+      "tests": [
+        "tests/test_rz03_evidence.py::BaseComparisonTests::test_same_failures_at_base_and_head_still_exit_0"
+      ],
+      "verification": "test"
+    }
+  ],
+  "authorization": {
+    "human_gates": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish"
+    ],
+    "not_authorized": [
+      "merge",
+      "tag",
+      "release",
+      "deploy",
+      "publish",
+      "force-push",
+      "branch deletion",
+      "edit approved tests",
+      "change rulesets or branch protection",
+      "change credentials"
+    ]
+  },
+  "contract_version": "rizzline/1",
+  "id": "rz-03-required-test-evidence",
+  "interfaces": [
+    {
+      "change": "modify",
+      "kind": "cli",
+      "name": "skills/rizzline/scripts/compare_junit.py",
+      "notes": "compare_junit.py HEAD --required IDS | BASE HEAD [--required IDS]; load_report(path) -> {id: [outcomes]}; read_required(path); check_required(cases, ids) -> [(id, reason)]; load() kept."
+    }
+  ],
+  "notes": "Protects INV-04 (docs/invariants.md). RED: 13 tests, 12 fail and 1 passes (AC-006, regression). Behaviour change: base comparison now exits 1 for newly skipped and missing ids (fail closed). Provenance (who produced the report) is RZ-08's job; this contract checks content. Authored by the outside reviewer under the 2026-12-04 architecture directive; it needs the owner's own approval. Base is main eb17b0f3.",
+  "outcome": {
+    "observable_behavior": [
+      "a skipped or missing frozen test can no longer pass",
+      "duplicate ids are ambiguous, not collapsed",
+      "an incomplete report is unknown, never clean"
+    ],
+    "summary": "compare_junit.py gains --required: every required id must appear exactly once at the head and pass, with missing, skipped, duplicate and failing reported by name. Base comparison fails on new failures, newly skipped and disappeared ids. Empty, malformed, absent or incomplete reports, and an empty required list, are UNKNOWN (exit 2)."
+  },
+  "review": {
+    "approved_at": "2026-12-04T21:18:00Z",
+    "approved_by": "Kyle: approved: rz-03-required-test-evidence 3d9482a61a8e96dcc333df09d0a510326570dca885f79356625fc4161ee72136 (RED ef6515e29858e79b1c013590d51fde39830718fd on red/rz-03-required-test-evidence).",
+    "note": "owner line typed in chat and relayed verbatim; a record, not enforced authority (ADR-0002, ADR-0004)",
+    "profile": "advisory",
+    "status": "approved"
+  },
+  "risk": {
+    "blast_radius": "which test evidence is accepted",
+    "reasons": [
+      "evidence that hides a skipped or missing frozen test makes acceptance meaningless"
+    ],
+    "tier": "high"
+  },
+  "scope": {
+    "assigned_files": [
+      "skills/rizzline/scripts/compare_junit.py"
+    ],
+    "prohibited": [
+      ".github/**",
+      ".rizzline/**",
+      "CODEOWNERS",
+      "LICENSE"
+    ],
+    "read_only": [],
+    "test_files": [
+      "tests/test_rz03_evidence.py"
+    ]
+  },
+  "source_rev": "ef6515e29858e79b1c013590d51fde39830718fd",
+  "supersedes": [],
+  "targets": [
+    {
+      "base": "eb17b0f3f25cbed36d09e028f3aab683b5f7e7d3",
+      "red": "ef6515e29858e79b1c013590d51fde39830718fd",
+      "red_branch": "red/rz-03-required-test-evidence",
+      "repo": "mojomast/rizzline"
+    }
+  ],
+  "title": "Test evidence: required ids must be present once, run and pass; missing or ambiguous evidence is never clean",
+  "verification": {
+    "commands": [
+      "python3 -m unittest discover -s tests -v"
+    ],
+    "independent": true,
+    "integration": false
+  }
+}
