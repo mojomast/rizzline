@@ -65,6 +65,17 @@ lease's assigned files. Its test files are blob-identical to the RED's.
 **Head.** The exact commit sha a PR points at right now. Reviews, checks and approvals attach to
 a head. A new push makes every one of them stale.
 
+## Where things live
+
+The convention in every factory repository:
+
+| Path | Holds |
+|---|---|
+| `.rizzline/config.json` | roles, repos, the channel, required checks (control repo only) |
+| `.rizzline/contracts/<sha256>.json` | frozen contracts, named by their hash |
+| `.rizzline/leases/<id>.json` | leases: `branch`, `contract_sha256`, `approved_by`, `scope` |
+| `.rizzline/scripts/` | the pinned gate scripts the `rizzline-scope` workflow runs from the base |
+
 ## Gates
 
 A *gate* is any required check that can refuse a merge. A healthy factory has at least these:

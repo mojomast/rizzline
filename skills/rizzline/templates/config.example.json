@@ -1,0 +1,19 @@
+{
+  "schema": "rizzline.config/1",
+  "mode": "full",
+  "control_repo": "OWNER/factory",
+  "channel_issue": 1,
+  "repos": ["OWNER/app", "OWNER/factory"],
+  "default_branch": "main",
+  "roles": {
+    "owner": ["alice"],
+    "reviewer": ["alice-factory-reviewer"],
+    "coordinator": ["alice-coordinator[bot]"],
+    "review_bot": ["alice-review[bot]"]
+  },
+  "review_bot_model_family": "a family different from the coding agents'",
+  "required_checks": ["test", "rizzline-scope", "secret-scan", "owner-held"],
+  "labels": ["owner-held", "needs-owner", "lease", "slice"],
+  "delegation_post": null,
+  "tick_minutes": 30
+}
