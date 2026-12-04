@@ -62,6 +62,19 @@ Rules for using a grant:
   perform an action (because only its identity can), relay the owner's line and the scope in a
   numbered post, then verify that it did exactly that.
 
+## What the verifier accepts as authorization
+
+In the governed and strict profiles, `scripts/lease_check.py` accepts a lease only if the lease
+file and its contract each reached the base branch through a merged PR. That PR needs an
+`APPROVED` review from an owner login listed in the base branch's `.rizzline/config.json`. The
+review must be at the PR's final head, must not be withdrawn by a later change request or a
+dismissal, and must not come from the PR's own author. The files must also be unchanged since
+that head.
+
+The verifier reads all of this through the GitHub API; an API error fails the check. The
+`approved_by` text is a record of what the owner typed, not proof that he typed it. In the
+advisory profile the verifier says plainly that authorization is unverified.
+
 ## Relays and identity
 
 When the owner types a line to you rather than posting it themselves, relay it in its own
